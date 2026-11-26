@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Dark Mode for Google Docs",
-  "version": "1.0.0",
-  "description": "Adds a togglable dark mode to the Google Docs editor with multiple rendering strategies.",
+  "name": "Dark Mode for Google Docs & Sheets",
+  "version": "1.1.0",
+  "description": "Adds a togglable dark mode to Google Docs and Google Sheets with multiple rendering strategies.",
   "permissions": [
     "storage",
     "activeTab"
@@ -22,16 +22,22 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://docs.google.com/document/*"],
+      "matches": [
+        "https://docs.google.com/document/*",
+        "https://docs.google.com/spreadsheets/*"
+      ],
       "js": ["canvas-hook.js"],
       "world": "MAIN",
       "run_at": "document_start"
     },
     {
-      "matches": ["https://docs.google.com/document/*"],
+      "matches": [
+        "https://docs.google.com/document/*",
+        "https://docs.google.com/spreadsheets/*"
+      ],
       "js": ["content.js"],
       "css": ["darkmode.css"],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [

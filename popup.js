@@ -1,8 +1,8 @@
 /**
- * Dark Mode for Google Docs — Popup Script
+ * Dark Mode for Google Docs & Sheets — Popup Script
  *
- * Reads and writes state to chrome.storage.local.
- * Sends messages to the active Docs tab's content script
+ * Reads and writes shared state to chrome.storage.local.
+ * Sends messages to the active Docs or Sheets tab's content script
  * for immediate application without requiring a reload.
  */
 
@@ -15,6 +15,15 @@
     strategy: 'gdocs_dark_strategy',
   };
 
+  function getAppType(url) {
+    if (!url) return null;
+    if (url.startsWith('https://docs.google.com/document/')) return 'docs';
+    if (url.startsWith('https://docs.google.com/spreadsheets/')) return 'sheets';
+    return null;
+  }
+
+  let activeAppType = null;
+
   // ── DOM Elements ──────────────────────────────────────────────────
   const toggleDark = document.getElementById('toggleDark');
   const statusDot = document.getElementById('statusDot');
@@ -25,12 +34,15 @@
   const notDocs = document.getElementById('notDocs');
   const mainContent = document.getElementById('mainContent');
   const reloadBanner = document.getElementById('reloadBanner');
+  const reloadBannerText = document.getElementById('reloadBannerText');
   const reloadBtn = document.getElementById('reloadBtn');
   const strategyRadios = document.querySelectorAll('input[name="strategy"]');
 
   // ── Helpers ───────────────────────────────────────────────────────
 
   function updateUI(state) {
+    const noun = activeAppType === 'sheets' ? 'sheet' : 'doc';
+
     // Toggle
     toggleDark.checked = state.enabled;
     statusDot.classList.toggle('active', state.enabled);
@@ -43,13 +55,17 @@
     cardTargeted.classList.toggle('selected', state.strategy === 'targeted');
     cardFilter.classList.toggle('selected', state.strategy === 'filter');
 
+    if (reloadBannerText) {
+      reloadBannerText.textContent = `🔄 Reload ${noun} to refresh images`;
+    }
+
     // Image notice
     if (state.strategy === 'filter') {
       imageNoticeText.textContent =
         'Full inversion mode — all images and media will appear inverted along with the page.';
     } else {
       imageNoticeText.textContent =
-        'Smart mode restores images in natural colors. If your doc is already open, reload to refresh existing images.';
+        `Smart mode restores images in natural colors. If your ${noun} is already open, reload to refresh existing images.`;
     }
   }
 
@@ -78,7 +94,7 @@
 
     // Notify active tab's content script
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs[0] && tabs[0].url && tabs[0].url.includes('docs.google.com/document')) {
+      if (tabs[0] && getAppType(tabs[0].url)) {
         chrome.tabs.sendMessage(tabs[0].id, {
           type: 'GDOCS_DARK_UPDATE',
           enabled: state.enabled,
@@ -111,10 +127,9 @@
 
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     const tab = tabs[0];
-    const isDocsTab =
-      tab && tab.url && tab.url.startsWith('https://docs.google.com/document/');
+    activeAppType = getAppType(tab && tab.url);
 
-    if (!isDocsTab) {
+    if (!activeAppType) {
       notDocs.classList.add('visible');
       mainContent.classList.add('hidden');
       return;

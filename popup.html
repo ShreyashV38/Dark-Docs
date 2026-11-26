@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dark Mode for Google Docs</title>
+  <title>Dark Mode for Google Docs &amp; Sheets</title>
   <style>
     /* ── Reset & Base ─────────────────────────────────────── */
     *,
@@ -351,16 +351,16 @@
   <div class="header">
     <div class="header-icon">🌙</div>
     <div>
-      <h1>Dark Mode for Docs</h1>
+      <h1>Dark Mode for Docs &amp; Sheets</h1>
       <p>Comfortable editing, day or night</p>
     </div>
   </div>
 
-  <!-- Not on Google Docs message -->
+  <!-- Not on Google Docs or Sheets message -->
   <div class="not-docs" id="notDocs">
     <div class="not-docs-icon">📄</div>
-    <h2>Not on Google Docs</h2>
-    <p>Open a Google Docs document to use dark mode. Navigate to <strong>docs.google.com</strong> to get started.</p>
+    <h2>Not on Google Docs or Sheets</h2>
+    <p>Open a Google Docs document or Google Sheets spreadsheet at <strong>docs.google.com</strong> to get started.</p>
   </div>
 
   <!-- Main content -->
@@ -377,9 +377,9 @@
       </label>
     </div>
 
-    <!-- Reload Banner (prompt to refresh images if doc is already open) -->
+    <!-- Reload Banner (prompt to refresh images if file is already open) -->
     <div class="reload-banner" id="reloadBanner">
-      <span>🔄 Reload doc to refresh images</span>
+      <span id="reloadBannerText">🔄 Reload page to refresh images</span>
       <button class="reload-btn" id="reloadBtn" type="button">Reload</button>
     </div>
 
@@ -391,7 +391,7 @@
           <input type="radio" name="strategy" value="targeted" checked />
           <div class="strategy-info">
             <h3>Smart Inversion <span class="strategy-badge badge-precise">Recommended</span></h3>
-            <p>Inverts entire page + restores images &amp; media via double-invert. Fine-tuned colors for links, selections, and scrollbars.</p>
+            <p>Darkens UI &amp; empty space while preserving original spreadsheet cell colors, images, and media.</p>
           </div>
         </label>
         <label class="strategy-card" id="cardFilter" data-strategy="filter">
@@ -413,7 +413,7 @@
 
   <!-- Footer -->
   <div class="footer">
-    Works on docs.google.com/document/* only
+    Works on Google Docs &amp; Google Sheets
   </div>
 
   <script src="popup.js"></script>

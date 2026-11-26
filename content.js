@@ -1,15 +1,15 @@
 /**
- * Dark Mode for Google Docs — Content Script
+ * Dark Mode for Google Docs & Sheets — Content Script
  *
  * Responsibilities:
  *   1. Read persisted state from chrome.storage.local
  *   2. Apply/remove the correct class on <html> (documentElement)
- *   3. Observe DOM mutations (Docs re-renders on scroll/edit)
+ *   3. Observe DOM mutations (Docs & Sheets re-render on scroll/edit)
  *   4. Handle SPA navigation (URL changes without full reload)
  *   5. Listen for messages from popup to toggle state in real-time
  *
  * The filter is applied at the <html> level so the ENTIRE
- * Google Docs window goes dark — not just the editor canvas.
+ * Google Docs / Google Sheets window goes dark — not just the editor canvas.
  */
 
 (function () {
@@ -33,11 +33,14 @@
 
   // ── Rendering Detection ──────────────────────────────────────────
   /**
-   * Detect whether Google Docs is using canvas-based rendering.
-   * Newer versions render text onto <canvas> tiles instead of DOM spans.
+   * Detect whether Google Docs or Google Sheets is using canvas-based rendering.
    */
   function isCanvasRendering() {
-    return document.querySelector('.kix-canvas-tile-content') !== null;
+    return (
+      document.querySelector(
+        '.kix-canvas-tile-content, #waffle-grid-container canvas, .grid4-inner-container canvas'
+      ) !== null
+    );
   }
 
   // ── Canvas Hook Inserter (Fallback) ──────────────────────────────
@@ -61,9 +64,22 @@
   // Classes go on <html> (documentElement) so the filter applies
   // to the ENTIRE page, including all chrome/toolbars.
 
+  function syncLocalStorageCache() {
+    try {
+      localStorage.setItem(
+        '__gdocs_dark_mode__',
+        currentState.enabled ? currentState.strategy : 'off'
+      );
+    } catch (e) {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+
   function applyDarkMode() {
     const root = document.documentElement;
     if (!root) return;
+
+    syncLocalStorageCache();
 
     // Remove both strategy classes first
     root.classList.remove(CLASSES.filter, CLASSES.targeted);
@@ -83,6 +99,7 @@
   function removeDarkMode() {
     const root = document.documentElement;
     if (!root) return;
+    syncLocalStorageCache();
     root.classList.remove(CLASSES.filter, CLASSES.targeted);
     notifyTileRefresh();
     fixBackdrops();
@@ -109,7 +126,14 @@
   function fixBackdrops() {
     if (!document.body) return;
 
-    if (!currentState.enabled) {
+    // In Sheets Smart Inversion mode, <html>/<body> are not CSS-inverted
+    // (#waffle-grid-container is kept unfiltered for true cell colors),
+    // so modal backdrops stay naturally dark without counter-inversion.
+    const sheetsUnfilteredRoot =
+      currentState.strategy === 'targeted' &&
+      document.getElementById('waffle-grid-container') !== null;
+
+    if (!currentState.enabled || sheetsUnfilteredRoot) {
       document.querySelectorAll('[data-gdocs-dark-backdrop]').forEach((el) => {
         el.style.removeProperty('filter');
         el.removeAttribute('data-gdocs-dark-backdrop');
@@ -137,7 +161,14 @@
     for (let i = 0; i < children.length; i++) {
       const el = children[i];
       if (el.tagName !== 'DIV') continue;
-      if (el.id === 'docs-editor' || el.classList.contains('kix-appview-editor') || el.classList.contains('docs-ui-unprintable')) continue;
+      if (
+        el.id === 'docs-editor' ||
+        el.id === 'docs-editor-container' ||
+        el.id === 'waffle-grid-container' ||
+        el.classList.contains('kix-appview-editor') ||
+        el.classList.contains('docs-ui-unprintable') ||
+        el.querySelector('#docs-editor, #waffle-grid-container, canvas')
+      ) continue;
       // Skip the dialog window itself
       if (el.getAttribute('role') === 'dialog' || el.querySelector('[role="dialog"]') || el.querySelector('.modal-dialog-content')) continue;
 
@@ -162,7 +193,10 @@
     if (bodyObserver) bodyObserver.disconnect();
 
     // Observe editor container for theme stripping
-    const editorTarget = document.querySelector('.kix-appview-editor') || document.body;
+    const editorTarget =
+      document.querySelector('.kix-appview-editor, #waffle-grid-container, #docs-editor') ||
+      document.body;
+    if (!editorTarget) return;
     observer = new MutationObserver(() => {
       if (currentState.enabled) {
         const root = document.documentElement;
@@ -290,13 +324,15 @@
     loadState(() => {
       if (currentState.enabled) {
         applyDarkMode();
+      } else {
+        removeDarkMode();
       }
       startObserver();
     });
 
     watchNavigation();
 
-    // Re-apply when DOM is fully ready (Docs can be slow to load)
+    // Re-apply when DOM is ready and when editor surface finishes mounting
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => {
         loadState(() => {
@@ -305,6 +341,11 @@
         });
       });
     }
+
+    window.addEventListener('load', () => {
+      if (currentState.enabled) applyDarkMode();
+      startObserver();
+    });
   }
 
   init();

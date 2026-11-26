@@ -1,9 +1,9 @@
 /*
- * Dark Mode for Google Docs — CSS Stylesheet
+ * Dark Mode for Google Docs & Sheets — CSS Stylesheet
  *
  * Both strategies apply filter: invert() at the <html> level
- * so the ENTIRE Google Docs window goes dark — titlebar, menubar,
- * toolbar, ruler, editor canvas, sidebars, dialogs, everything.
+ * so the ENTIRE Google Docs / Google Sheets window goes dark — titlebar,
+ * menubar, toolbar, formula bar, sheet tabs, editor canvas, sidebars, dialogs.
  *
  * Classes are added to <html> (documentElement), not <body>.
  *
@@ -40,6 +40,90 @@ html.gdocs-dark-filter {
 
 html.gdocs-dark-targeted {
   filter: invert(0.92) hue-rotate(180deg) !important;
+}
+
+
+/* ============================================================
+ * GOOGLE SHEETS TRUE-COLOR GRID (Targeted strategy only)
+ * Bypass lossy CSS invert/hue-rotate clamping on #waffle-grid-container
+ * so colored cells (#ffff00, #ff0000, #00ffff, #00ff00, #ff9900, #a4c2f4)
+ * keep 100% of their exact original colors via canvas-hook.js, while
+ * inverting every surrounding UI sibling branch once!
+ * ============================================================ */
+
+html.gdocs-dark-targeted:has(#waffle-grid-container) {
+  filter: none !important;
+  background-color: #141418 !important;
+}
+
+/* Only set dark background on <canvas> itself — NEVER on .grid4-inner-container
+ * or .grid-table-container, which sit as transparent interaction overlays above <canvas>! */
+html.gdocs-dark-targeted #waffle-grid-container canvas {
+  background-color: #141418 !important;
+}
+
+/* Invert every UI branch outside #waffle-grid-container (toolbars, formula bar,
+ * sheet tabs, sidebars, menus, dialogs) exactly once */
+html.gdocs-dark-targeted :has(#waffle-grid-container) > :not(#waffle-grid-container):not(:has(#waffle-grid-container)) {
+  filter: invert(0.92) hue-rotate(180deg) !important;
+}
+
+/* Modal dialog scrims sit directly on <body>; keep them naturally dark instead of inverted */
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > .modal-dialog-bg,
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > .goog-modal-dialog-bg,
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > .docs-dialog-bg,
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > .apps-dialog-bg,
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > .docs-material-dialog-bg,
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > .picker-dialog-bg,
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > .mdc-dialog__scrim,
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > [class*="dialog-bg"],
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > [class*="modal-backdrop"],
+html.gdocs-dark-targeted:has(#waffle-grid-container) > body > [class*="scrim"] {
+  filter: none !important;
+}
+
+/* Images inside #waffle-grid-container are already unfiltered — keep their true colors */
+html.gdocs-dark-targeted #waffle-grid-container img,
+html.gdocs-dark-targeted #waffle-grid-container video {
+  filter: none !important;
+}
+
+/* Keep embedded Sheets charts blended into dark mode (excluding image overlays) */
+html.gdocs-dark-targeted #waffle-grid-container .waffle-embedded-object-container:not(:has(img)) {
+  filter: invert(0.92) hue-rotate(180deg) !important;
+}
+
+/* Darken the floating inline cell editor when editing default white cells,
+ * while preserving inline colored cell backgrounds when editing colored cells */
+html.gdocs-dark-targeted #waffle-grid-container .input-box[style*="rgb(255, 255, 255)"],
+html.gdocs-dark-targeted #waffle-grid-container .cell-input[style*="rgb(255, 255, 255)"] {
+  background-color: #1e1e26 !important;
+  color: #ebebf5 !important;
+}
+
+html.gdocs-dark-targeted #waffle-grid-container .input-box[style*="rgb(255, 255, 255)"] .cell-input {
+  color: #ebebf5 !important;
+  caret-color: #ebebf5 !important;
+}
+
+/* Native scrollbars inside the unfiltered #waffle-grid-container */
+html.gdocs-dark-targeted #waffle-grid-container,
+html.gdocs-dark-targeted #waffle-grid-container * {
+  scrollbar-color: #5a5a72 #1a1a22 !important;
+}
+
+html.gdocs-dark-targeted #waffle-grid-container ::-webkit-scrollbar-track,
+html.gdocs-dark-targeted #waffle-grid-container ::-webkit-scrollbar-corner {
+  background: #1a1a22 !important;
+}
+
+html.gdocs-dark-targeted #waffle-grid-container ::-webkit-scrollbar-thumb {
+  background: #5a5a72 !important;
+  border: 2px solid #1a1a22 !important;
+}
+
+html.gdocs-dark-targeted #waffle-grid-container ::-webkit-scrollbar-thumb:hover {
+  background: #7c7c98 !important;
 }
 
 
