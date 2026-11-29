@@ -17,6 +17,7 @@
 
   function getAppType(url) {
     if (!url) return null;
+    if (url.startsWith('https://classroom.google.com/')) return 'classroom';
     if (url.startsWith('https://docs.google.com/document/')) return 'docs';
     if (url.startsWith('https://docs.google.com/spreadsheets/')) return 'sheets';
     return null;
@@ -55,6 +56,13 @@
     cardTargeted.classList.toggle('selected', state.strategy === 'targeted');
     cardFilter.classList.toggle('selected', state.strategy === 'filter');
 
+    if (activeAppType === 'classroom') {
+      imageNoticeText.textContent = state.strategy === 'filter'
+        ? 'Full inversion also inverts images and attachment previews.'
+        : 'Smart inversion restores colors for images, videos, and embedded previews.';
+      return;
+    }
+
     if (reloadBannerText) {
       reloadBannerText.textContent = `🔄 Reload ${noun} to refresh images`;
     }
@@ -86,6 +94,8 @@
 
     // Update UI
     updateUI(state);
+
+    if (activeAppType === 'classroom') return;
 
     // Show reload banner to prompt refreshing already-rendered images
     if (reloadBanner) {
@@ -145,6 +155,8 @@
         };
 
         updateUI(state);
+
+        if (activeAppType === 'classroom') return;
 
         // Query content script for additional info
         chrome.tabs.sendMessage(

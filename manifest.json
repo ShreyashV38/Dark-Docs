@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Dark Mode for Google Docs & Sheets",
-  "version": "1.1.0",
-  "description": "Adds a togglable dark mode to Google Docs and Google Sheets with multiple rendering strategies.",
+  "name": "Dark Mode for Google Docs, Sheets & Classroom",
+  "version": "1.2.0",
+  "description": "Toggle dark mode in Google Docs, Sheets, and Classroom with shared settings and two rendering strategies.",
   "permissions": [
     "storage",
     "activeTab"
@@ -26,7 +26,9 @@
         "https://docs.google.com/document/*",
         "https://docs.google.com/spreadsheets/*"
       ],
-      "js": ["canvas-hook.js"],
+      "js": [
+        "canvas-hook.js"
+      ],
       "world": "MAIN",
       "run_at": "document_start"
     },
@@ -35,15 +37,35 @@
         "https://docs.google.com/document/*",
         "https://docs.google.com/spreadsheets/*"
       ],
-      "js": ["content.js"],
-      "css": ["darkmode.css"],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "darkmode.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://classroom.google.com/*"
+      ],
+      "js": [
+        "classroom.js"
+      ],
+      "css": [
+        "classroom.css"
+      ],
       "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["canvas-hook.js"],
-      "matches": ["https://docs.google.com/*"]
+      "resources": [
+        "canvas-hook.js"
+      ],
+      "matches": [
+        "https://docs.google.com/*"
+      ]
     }
   ]
 }

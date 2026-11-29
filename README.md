@@ -1,9 +1,9 @@
-# Dark Mode for Google Docs & Sheets
+# Dark Mode for Google Docs, Sheets & Classroom
 
-A Chrome extension that adds a comprehensive dark mode to Google Docs and Google Sheets, inverting the UI and editor canvas to reduce eye strain in low-light environments.
+A Chrome extension that adds dark mode to Google Docs, Sheets, and Classroom, adjusting the page appearance to reduce eye strain in low-light environments.
 
 ## Features
-*   **Google Docs & Google Sheets Support**: Works seamlessly across both `docs.google.com/document/*` and `docs.google.com/spreadsheets/*` with shared settings synced across tabs.
+*   **Shared settings** apply across Google Docs, Sheets, and Classroom tabs. Classroom uses a CSS theme that also applies to newly opened assignments, comment editors, and menus.
 *   **Full Window Inversion**: Applies a dark theme to the entire window, including the title bar, menu bar, toolbar, formula bar, sheet tabs, ruler, and the editor/spreadsheet canvas itself.
 *   **Two Rendering Strategies**:
     *   **Targeted Override (Recommended)**: Selectively preserves media elements (while keeping embedded Sheets charts blended into dark mode) and automatically hooks `CanvasRenderingContext2D.prototype.drawImage` in the page's main world to pre-invert embedded canvas and in-cell images, restoring their true, natural colors.

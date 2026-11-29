@@ -1,0 +1,11 @@
+@media screen {
+  html.classroom-dark-smart,
+  html.classroom-dark-full {
+    background-color: white;
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+
+  html.classroom-dark-smart :is(img, video, iframe, object, embed, canvas, svg image) {
+    filter: hue-rotate(-180deg) invert(1);
+  }
+}
